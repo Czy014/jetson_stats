@@ -78,9 +78,9 @@ class JTOPGUI:
         wrapper.
     """
 
-    def __init__(self, stdscr, jetson, pages, init_page=0, start=True, loop=False, seconds=5, color_filter=False):
+    def __init__(self, stdscr, jetson, pages, init_page=0, start=True, loop=False, seconds=5, color_filter=False, theme=None):
         # Initialize colors
-        NColors(color_filter)
+        NColors(color_filter, theme)
         # Set curses reference, refresh and jetson controller
         self.stdscr = stdscr
         self.jetson = jetson

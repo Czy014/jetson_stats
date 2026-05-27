@@ -21,6 +21,7 @@ from math import ceil
 import curses
 from collections import deque
 from .common import check_curses
+from .colors import default_bg
 
 
 class Chart(object):
@@ -74,7 +75,7 @@ class Chart(object):
                     idx_name = Chart.OFFSET_COLOR_CHART + self._color_obj_counter + (len(self.color_chart) - idx - 1) * color_step + idy
                     if idx_name < 1:
                         continue
-                    second_color = self.color_chart[color_set[1]] if color_set[1] < len(self.color_chart) else curses.COLOR_BLACK
+                    second_color = self.color_chart[color_set[1]] if color_set[1] < len(self.color_chart) else default_bg()
                     curses.init_pair(idx_name, self.color_chart[color_set[0]], second_color)
         except (curses.error, ValueError):
             curses.use_default_colors()
@@ -113,7 +114,7 @@ class Chart(object):
 
     @check_curses
     def draw(self, stdscr, size_x, size_y, label="", y_label=True):
-        curses.init_pair(Chart.OFFSET_COLOR_TEXT, self.color_text, curses.COLOR_BLACK)
+        curses.init_pair(Chart.OFFSET_COLOR_TEXT, self.color_text, default_bg())
         # Evaluate Diplay X, and Y size
         displayX = size_x[1] - size_x[0] + 1
         # displayY = size_y[1] - size_y[0] - 1

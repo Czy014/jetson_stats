@@ -165,6 +165,8 @@ def main():
     parser.add_argument('--loop', dest="loop", help='Automatically switch page every {sec}s'.format(sec=LOOP_SECONDS), action="store_true", default=False)
     parser.add_argument('--color-filter', dest="color_filter",
                         help='Change jtop base colors, you can use also JTOP_COLOR_FILTER=True', action="store_true", default=False)
+    parser.add_argument('--theme', dest="theme", choices=('dark', 'light', 'auto'), default='auto',
+                        help='Select jtop theme, you can also use JTOP_THEME')
     parser.add_argument('-r', '--refresh', dest="refresh", help='refresh interval', type=int, default='1000')
     parser.add_argument('-p', '--page', dest="page", help='Open fix page', type=int, default=1)
     parser.add_argument('-v', '--version', action='version', version='%(prog)s {version}'.format(version=get_var(VERSION_RE)))
@@ -249,7 +251,20 @@ def main():
         # Open jtop client
         with jtop(interval=interval) as jetson:
             # Call the curses wrapper
-            color_filter = bool(os.getenv('JTOP_COLOR_FILTER', args.color_filter))
+            color_filter_env = os.getenv('JTOP_COLOR_FILTER')
+            if color_filter_env is None:
+                color_filter = args.color_filter
+            elif isinstance(color_filter_env, bool):
+                color_filter = color_filter_env
+            else:
+                color_filter = str(color_filter_env).strip().lower() in {'1', 'true', 'yes', 'on'}
+
+            theme_env = os.getenv('JTOP_THEME')
+            if theme_env is None:
+                theme = args.theme
+            else:
+                theme_value = str(theme_env).strip().lower()
+                theme = theme_value if theme_value in {'dark', 'light', 'auto'} else args.theme
             # Build list pages available
             pages = [ALL]
             if jetson.gpu:
@@ -261,7 +276,7 @@ def main():
                 pages += [CTRL]
             pages += [INFO]
             curses.wrapper(JTOPGUI, jetson, pages, init_page=args.page,
-                           loop=args.loop, seconds=LOOP_SECONDS, color_filter=color_filter)
+                           loop=args.loop, seconds=LOOP_SECONDS, color_filter=color_filter, theme=theme)
             # Write warnings
             if 'L4T' in jetson.board['hardware']:
                 warning_messages(jetson, args.no_warnings)

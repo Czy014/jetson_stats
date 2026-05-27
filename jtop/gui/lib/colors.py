@@ -17,9 +17,16 @@
 
 import curses
 
+THEME_BG = curses.COLOR_BLACK
+
+
+def default_bg():
+    return THEME_BG
+
 
 def init_colorscale_pair(num, fg, bg):
-    curses.init_pair(num, fg if curses.COLORS >= 256 else curses.COLOR_WHITE, bg if curses.COLORS >= 256 else curses.COLOR_BLACK)
+    curses.init_pair(num, fg if curses.COLORS >= 256 else curses.COLOR_WHITE,
+                     bg if curses.COLORS >= 256 else default_bg())
 
 
 class NColors:
@@ -38,14 +45,24 @@ class NColors:
     iMAGENTA = 11
     iCYAN = 12
 
-    def __init__(self, color_filter):
+    def __init__(self, color_filter, theme=None):
+        global THEME_BG
+        theme = (theme or 'auto').lower()
+        if theme in {'light', 'auto'}:
+            THEME_BG = -1
+            try:
+                curses.use_default_colors()
+            except curses.error:
+                THEME_BG = curses.COLOR_BLACK
+        else:
+            THEME_BG = curses.COLOR_BLACK
         # Define pairing colors
-        curses.init_pair(NColors.RED, curses.COLOR_RED if not color_filter else curses.COLOR_BLUE, curses.COLOR_BLACK)
-        curses.init_pair(NColors.GREEN, curses.COLOR_GREEN, curses.COLOR_BLACK)
-        curses.init_pair(NColors.YELLOW, curses.COLOR_YELLOW, curses.COLOR_BLACK)
-        curses.init_pair(NColors.BLUE, curses.COLOR_BLUE, curses.COLOR_BLACK)
-        curses.init_pair(NColors.MAGENTA, curses.COLOR_MAGENTA, curses.COLOR_BLACK)
-        curses.init_pair(NColors.CYAN, curses.COLOR_CYAN, curses.COLOR_BLACK)
+        curses.init_pair(NColors.RED, curses.COLOR_RED if not color_filter else curses.COLOR_BLUE, default_bg())
+        curses.init_pair(NColors.GREEN, curses.COLOR_GREEN, default_bg())
+        curses.init_pair(NColors.YELLOW, curses.COLOR_YELLOW, default_bg())
+        curses.init_pair(NColors.BLUE, curses.COLOR_BLUE, default_bg())
+        curses.init_pair(NColors.MAGENTA, curses.COLOR_MAGENTA, default_bg())
+        curses.init_pair(NColors.CYAN, curses.COLOR_CYAN, default_bg())
         # background
         curses.init_pair(NColors.iRED, curses.COLOR_WHITE, curses.COLOR_RED if not color_filter else curses.COLOR_BLUE)
         curses.init_pair(NColors.iGREEN, curses.COLOR_WHITE, curses.COLOR_GREEN)
@@ -56,7 +73,11 @@ class NColors:
 
     @staticmethod
     def init_grey(num):
-        init_colorscale_pair(num, 240, curses.COLOR_BLACK)
+        init_colorscale_pair(num, 240, default_bg())
+
+    @staticmethod
+    def muted():
+        return curses.A_NORMAL if default_bg() == -1 else curses.A_DIM
 
     @staticmethod
     def italic():

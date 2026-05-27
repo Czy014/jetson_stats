@@ -76,7 +76,7 @@ def basic_gauge(stdscr, pos_y, pos_x, size_w, data, bar='|'):
             old_val += int(value)
         # Draw grey part or message
         grey_part = str_progress_bar[x_bar_start:]
-        stdscr.addstr(pos_y, pos_x + name_size + x_bar_start + 1, grey_part, curses.A_DIM)
+        stdscr.addstr(pos_y, pos_x + name_size + x_bar_start + 1, grey_part, NColors.muted())
     else:
         # Show message status
         try:
